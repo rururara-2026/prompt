@@ -1,0 +1,676 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LALA捏圖題詞機 V4</title>
+    <!-- 引入文青感手寫風字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400&family=ZhiMangXing&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #fcfbfa;
+            --card-bg: #ffffff;
+            --text-color: #4a4238;
+            --accent-color: #8c7b6c;
+            --border-color: #e6e2dd;
+            --active-color: #bfa895;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Noto Sans TC', sans-serif;
+            font-weight: 300;
+            line-height: 1.6;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin: 20px 0 30px 0;
+        }
+
+        header h1 {
+            font-family: 'ZhiMangXing', 'Noto Sans TC', cursive;
+            font-size: 2.8rem;
+            color: var(--accent-color);
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: #9c9286;
+            margin-top: 5px;
+        }
+
+        .section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(140, 123, 108, 0.05);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 400;
+            margin-bottom: 15px;
+            color: var(--accent-color);
+            border-left: 3px solid var(--accent-color);
+            padding-left: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            margin: 12px 0 6px 0;
+            color: #7a7065;
+            font-weight: 400;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        .custom-box {
+            margin-top: 8px;
+        }
+        .custom-box input[type="text"] {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            background-color: #fff;
+            border-style: dashed;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .character-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-lock {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .slots-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .slot {
+            background: none;
+            border: 1px dashed var(--border-color);
+            color: #9c9286;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .slot.has-data {
+            border-style: solid;
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background: rgba(140, 123, 108, 0.05);
+        }
+
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .tag {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            user-select: none;
+        }
+
+        .tag.active {
+            background-color: var(--active-color);
+            border-color: var(--active-color);
+            color: white;
+        }
+
+        .main-actions {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-random {
+            background: none;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-generate {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .result-box {
+            background: #faf8f5;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 0.95rem;
+            min-height: 80px;
+            word-break: break-all;
+            margin-top: 10px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-copy {
+            flex: 1;
+            background: #7a8c7b;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .lang-switch {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .lang-btn {
+            flex: 1;
+            background: white;
+            border: none;
+            padding: 6px;
+            font-size: 0.85rem;
+            color: var(--text-color);
+        }
+
+        .lang-btn.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .slots-container::-webkit-scrollbar {
+            height: 0px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>LALA捏圖題詞機</h1>
+        <p>輕點靈感，捏出你的日常日常</p>
+    </header>
+
+    <!-- 1. 使用者人設 -->
+    <div class="section">
+        <div class="section-title">人物設定 (單人/男女通用/雙人情侶朋友)</div>
+        <textarea id="charInput" rows="3" placeholder="例如：一個20歲黑髮台灣男生，身穿白色寬鬆T恤 / 一對手牽手的20歲年輕情侶..."></textarea>
+        <div class="character-actions">
+            <button class="btn-lock" onclick="lockCharacter()">鎖定目前人設</button>
+        </div>
+        <div class="slots-container" id="slotsContainer"></div>
+    </div>
+
+    <!-- 2. 相機模板 -->
+    <div class="section">
+        <div class="section-title">相機模板</div>
+        <div class="tag-group" id="templateGroup">
+            <div class="tag" data-val="人物特寫, close-up portrait">人物特寫</div>
+            <div class="tag" data-val="電影劇照, cinematic movie still">電影劇照</div>
+            <div class="tag" data-val="2*2拍貼機, 4-panel photobooth grid">2*2拍貼機</div>
+            <div class="tag" data-val="拍立得, Polaroid photograph with white border">拍立得</div>
+            <div class="tag" data-val="社群軟體限動(包含上方用戶頭像帳號與下方留言框愛心), Instagram story UI interface, including user profile username header and avatar icon at the top, comment input bar and a small heart icon overlay at the bottom, vertical mobile screenshot look">社群限動</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_templateGroup" placeholder="+ 自訂相機模板"></div>
+    </div>
+
+    <!-- 相機底片濾鏡 -->
+    <div class="section">
+        <div class="section-title">相機底片濾鏡 (可單選)</div>
+        <div class="tag-group" id="filterGroup">
+            <div class="tag" data-val="富士閃光燈色彩, Fujifilm flash photography, rich green tones, vibrant retro color">閃光富士</div>
+            <div class="tag" data-val="理光街拍閃光感, Ricoh GR snapshot, high contrast flash effect, gritty urban feel">理光閃光</div>
+            <div class="tag" data-val="佳能暖調直閃人像, Canon portrait style, warm skin tones, crisp direct flash">閃光佳能</div>
+            <div class="tag" data-val="復古過期底片色調, vintage expired film look, faded colors, nostalgic high grain">復古底片</div>
+            <div class="tag" data-val="清冷日系藍調濾鏡, moody Japanese blue tones, melancholic cool cinematic palette">經典藍調</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_filterGroup" placeholder="+ 自訂相機濾鏡"></div>
+    </div>
+
+    <!-- 手繪與裝飾關鍵字 -->
+    <div class="section">
+        <div class="section-title">手繪與裝飾感 (可多選)</div>
+        <div class="tag-group multi" id="doodleGroup">
+            <div class="tag" data-val="帶有手繪可愛插圖邊框, decorated with cute hand-drawn illustrations and borders">手繪插圖邊框</div>
+            <div class="tag" data-val="畫面帶有繁體手寫字體塗鴉, features handwritten traditional Chinese script text graffiti overlays">繁體手寫塗鴉</div>
+            <div class="tag" data-val="日系文青手帳風貼紙裝飾, cute Japanese planner-style stickers and washitape details overlay">文青手帳貼紙</div>
+            <div class="tag" data-val="邊角帶有手繪愛心與星星小點綴, decorated with tiny hand-drawn hearts and stars sketches in corners">手繪愛心星星</div>
+            <div class="tag" data-val="復古微黃手繪紙張紋理, old textured paper texture overlay, nostalgic sketchbook style">手繪紙張紋理</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_doodleGroup" placeholder="+ 自訂手繪插畫元素"></div>
+    </div>
+
+    <!-- 3. 風格 / 服裝 / 姿勢 -->
+    <div class="section">
+        <div class="section-title">穿搭與姿態 (可多選)</div>
+        
+        <label>風格類型</label>
+        <div class="tag-group multi" id="styleGroup">
+            <div class="tag" data-val="日系CityBoy, Japanese city boy style">日系CityBoy</div>
+            <div class="tag" data-val="復古古著, vintage retro style">復古古著</div>
+            <div class="tag" data-val="極簡高冷, minimalist normcore">極簡高冷</div>
+            <div class="tag" data-val="美式高街, American street fashion">美式高街</div>
+            <div class="tag" data-val="法式慵懶, French lazy effortless chic">法式慵懶</div>
+            <div class="tag" data-val="Y2K千禧復古, Y2K aesthetic retro cyberpunk vibe">Y2K千禧</div>
+            <div class="tag" data-val="高彩度多巴胺, vibrant dopamine dressing style">多巴胺風</div>
+            <div class="tag" data-val="學院風老錢感, classic preppy old money style">老錢學院風</div>
+            <div class="tag" data-val="民國文藝復古風, 1930s Republic of China vintage style, nostalgic retro Chinese aesthetic">民國文藝復古</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_styleGroup" placeholder="+ 自訂風格類型"></div>
+        
+        <label>服裝搭配</label>
+        <div class="tag-group multi" id="outfitGroup">
+            <div class="tag" data-val="寬鬆工裝外套, oversized cargo jacket">工裝外套</div>
+            <div class="tag" data-val="針織毛衣, cozy knit sweater">針織毛衣</div>
+            <div class="tag" data-val="碎花連身裙, floral vintage dress">碎花連身裙</div>
+            <div class="tag" data-val="經典白襯衫, classic white shirt">白襯衫</div>
+            <div class="tag" data-val="寬鬆連帽衛衣, oversized baggy hoodie">連帽衛衣</div>
+            <div class="tag" data-val="復古皮衣外套, vintage distressed leather jacket">復古皮衣</div>
+            <div class="tag" data-val="高領打底衫搭配毛呢大衣, turtleneck sweater with elegant wool coat">毛呢大衣</div>
+            <div class="tag" data-val="洗水牛仔吊帶褲, washed denim overalls">牛仔吊帶褲</div>
+            <div class="tag" data-val="改良式絲綢旗袍, elegant modernized silk Qipao dress">改良式旗袍</div>
+            <div class="tag" data-val="民國學生裝與中山裝, vintage Republic of China student uniform, classic Zhongshan suit">民國學生裝/中山裝</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_outfitGroup" placeholder="+ 自訂服裝搭配"></div>
+
+        <label>肢體動作</label>
+        <div class="tag-group multi" id="poseGroup">
+            <div class="tag" data-val="直視鏡頭微笑, looking at camera and smiling softly">直視微笑了</div>
+            <div class="tag" data-val="不經意看向遠方, looking away candidly">看向遠方</div>
+            <div class="tag" data-val="手拿咖啡杯, holding a cup of coffee">手拿咖啡</div>
+            <div class="tag" data-val="雙人相擁大笑, hugging each other and laughing together">雙人擁抱大笑</div>
+            <div class="tag" data-val="比倒V手勢, making a peace sign upside down">倒V手勢</div>
+            <div class="tag" data-val="用手遮住半張臉, playfully covering half of the face with one hand">雙手遮臉</div>
+            <div class="tag" data-val="頭靠在對方肩膀上, gently leaning head on partner's shoulder">頭靠肩膀(雙人)</div>
+            <div class="tag" data-val="雙手插口袋走路, walking naturally with hands in pockets">插口袋走路</div>
+            <div class="tag" data-val="親密深情對視, locking eyes affectionately with each other">深情對視(雙人)</div>
+            <div class="tag" data-val="十指緊扣牽手, holding hands tightly with fingers intertwined">十指緊扣(雙人)</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_poseGroup" placeholder="+ 自訂肢體動作"></div>
+    </div>
+
+    <!-- 4. 空間場景 -->
+    <div class="section">
+        <div class="section-title">空間場景 (主/前/後景)</div>
+        
+        <label>主場景</label>
+        <div class="tag-group" id="mainScene">
+            <div class="tag" data-val="在東京街頭, in Tokyo street">東京街頭</div>
+            <div class="tag" data-val="在午後溫馨咖啡廳, in a cozy afternoon cafe">溫馨咖啡廳</div>
+            <div class="tag" data-val="在海邊沙灘上, on the beach at sunset">夕陽海邊</div>
+            <div class="tag" data-val="在深夜便利商店, inside a convenience store at night">深夜超商</div>
+            <div class="tag" data-val="在1930年代老上海弄堂街道, in a nostalgic 1930s Shanghai alleyway">老上海弄堂</div>
+            <div class="tag" data-val="在擺放古典留聲機與實木家具的復古客廳, inside a vintage retro living room with a phonograph and classic wooden furniture">民國留聲機客廳</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_mainScene" placeholder="+ 自訂主場景"></div>
+        
+        <label>前景/後景堆疊</label>
+        <div class="tag-group multi" id="layerScene">
+            <div class="tag" data-val="前景有模糊的櫻花花瓣, blurred cherry blossoms in the foreground">前景模糊櫻花</div>
+            <div class="tag" data-val="前景有微光玻璃杯, a glass with light reflection in foreground">前景微光玻璃杯</div>
+            <div class="tag" data-val="背景是城市霓虹燈光暈, blurred city neon lights in the background">背景城市霓虹</div>
+            <div class="tag" data-val="背景有乾淨的居家窗光, clean window light in the background">背景居家窗光</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_layerScene" placeholder="+ 自訂前/後景"></div>
+    </div>
+
+    <!-- 5. 鏡頭與構圖 -->
+    <div class="section">
+        <div class="section-title">鏡頭與構圖</div>
+        
+        <label>視角與構圖</label>
+        <div class="tag-group" id="viewGroup">
+            <div class="tag" data-val="俯視視角, high angle view">俯視高角度</div>
+            <div class="tag" data-val="微低角度仰拍, low angle shot">低角度仰拍</div>
+            <div class="tag" data-val="三分法則構圖, rule of thirds composition">三分法構圖</div>
+            <div class="tag" data-val="隨性側拍感, candid snapshot perspective">隨性側拍</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_viewGroup" placeholder="+ 自訂視角構圖"></div>
+        
+        <label>焦段鏡頭</label>
+        <div class="tag-group" id="lensGroup">
+            <div class="tag" data-val="14mm 廣角鏡頭, 14mm ultra-wide lens">14mm 廣角</div>
+            <div class="tag" data-val="35mm 人文經典焦段, 35mm lens">35mm 經典</div>
+            <div class="tag" data-val="50mm 標準人像鏡頭, 50mm prime lens">50mm 人像</div>
+            <div class="tag" data-val="85mm 大光圈特寫, 85mm portrait lens, f/1.4">85mm 特寫</div>
+            <div class="tag" data-val="135mm 遠攝壓縮感, 135mm telephoto lens">135mm 遠攝</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_lensGroup" placeholder="+ 自訂焦段鏡頭"></div>
+    </div>
+
+    <!-- 6. 視覺畫風 -->
+    <div class="section">
+        <div class="section-title">視覺畫風</div>
+        <div class="tag-group" id="artGroup">
+            <div class="tag" data-val="韓系清新寫真風格, Korean style photography, soft tones">韓系寫真</div>
+            <div class="tag" data-val="電影劇照質感, cinematic aesthetic, moody lighting">電影劇照</div>
+            <div class="tag" data-val="時尚雜誌封面質感, high fashion magazine cover style">時尚雜誌</div>
+            <div class="tag" data-val="隨興底片街拍, casual street snap, film grain">隨興街拍</div>
+            <div class="tag" data-val="溫馨居家生活感, cozy lifestyle photography, warm ambient light">溫馨居家</div>
+            <div class="tag" data-val="甜蜜戀愛氛圍, romantic couple aesthetic, warm glowing tones">甜蜜戀愛</div>
+            <div class="tag" data-val="油畫質感, oil painting texture, expressive brushstrokes">油畫質感</div>
+            <div class="tag" data-val="細膩水彩渲染, delicate watercolor wash style">水彩渲染</div>
+            <div class="tag" data-val="柔和粉彩畫, soft pastel drawing style">粉彩畫風</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_artGroup" placeholder="+ 自訂視覺畫風"></div>
+    </div>
+
+    <!-- 7. 照片品質與顆粒感 -->
+    <div class="section">
+        <div class="section-title">照片品質與顆粒感</div>
+        <div class="tag-group" id="qualityGroup">
+            <div class="tag" data-val="高品質,精緻細節,清晰對焦, high quality, exquisite details, sharp focus">精緻細節清晰</div>
+            <div class="tag" data-val="隨手拍微晃動感,人像攝影底片噪點, casual snapshot, slight motion blur, film grain, nostalgic noise">隨手拍底片噪點</div>
+            <div class="tag" data-val="電影級質感濾鏡與光影, cinematic color grading, master lighting, anamorphic flair">電影級光影濾鏡</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_qualityGroup" placeholder="+ 自訂品質顆粒感"></div>
+    </div>
+
+    <!-- 8. 畫面比例 -->
+    <div class="section">
+        <div class="section-title">畫面比例 (Midjourney 參數)</div>
+        <div class="tag-group" id="ratioGroup">
+            <div class="tag" data-val=" --ar 1:1">1:1 正方形</div>
+            <div class="tag" data-val=" --ar 4:3">4:3 復古</div>
+            <div class="tag" data-val=" --ar 3:4">3:4 人像</div>
+            <div class="tag" data-val=" --ar 16:9">16:9 電影</div>
+            <div class="tag" data-val=" --ar 9:16">9:16 限動</div>
+        </div>
+        <div class="custom-box"><input type="text" id="custom_ratioGroup" placeholder="+ 自訂比例參數 (例如: --ar 21:9)"></div>
+    </div>
+
+    <!-- 主控操作鈕 -->
+    <div class="main-actions">
+        <button class="btn-random" onclick="randomEverything()">隨機搭配</button>
+        <button class="btn-generate" onclick="generatePrompt()">生成提示詞</button>
+    </div>
+
+    <!-- 9. 輸出成果 -->
+    <div class="section">
+        <div class="section-title">輸出結果</div>
+        <div class="lang-switch">
+            <button class="lang-btn active" id="btnZh" onclick="switchLang('zh')">中文版</button>
+            <button class="lang-btn" id="btnEn" onclick="switchLang('en')">英文版</button>
+        </div>
+        <div class="result-box" id="resultBox">點擊「生成提示詞」或「隨機搭配」來產生內容...</div>
+        <div class="result-actions">
+            <button class="btn-copy" onclick="copyPrompt()">一鍵複製提示詞</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SLOT_COUNT = 4;
+    let currentLang = 'zh';
+    let savedSlots = JSON.parse(localStorage.getItem('lala_slots')) || Array(SLOT_COUNT).fill("");
+    let lockedCharacter = localStorage.getItem('lala_locked_char') || "";
+
+    window.onload = function() {
+        if(lockedCharacter) {
+            document.getElementById('charInput').value = lockedCharacter;
+        }
+        renderSlots();
+        setupTagListeners();
+    };
+
+    function lockCharacter() {
+        const val = document.getElementById('charInput').value;
+        localStorage.setItem('lala_locked_char', val);
+        alert("目前人設已鎖定！下次打開網頁會自動填入。");
+    }
+
+    function renderSlots() {
+        const container = document.getElementById('slotsContainer');
+        container.innerHTML = "";
+        savedSlots.forEach((slotText, index) => {
+            const btn = document.createElement('button');
+            btn.className = `slot ${slotText ? 'has-data' : ''}`;
+            btn.innerText = slotText ? `人設 ${index + 1} (載入)` : `格 ${index + 1} (儲存目前)`;
+            btn.onclick = () => handleSlotClick(index);
+            container.appendChild(btn);
+        });
+    }
+
+    function handleSlotClick(index) {
+        const currentInput = document.getElementById('charInput').value;
+        if (savedSlots[index]) {
+            document.getElementById('charInput').value = savedSlots[index];
+        } else {
+            if(!currentInput.trim()) {
+                alert("請先在上面輸入人設，才能儲存到格子喔！");
+                return;
+            }
+            savedSlots[index] = currentInput;
+            localStorage.setItem('lala_slots', JSON.stringify(savedSlots));
+            renderSlots();
+        }
+    }
+
+    function setupTagListeners() {
+        const groups = document.querySelectorAll('.tag-group');
+        groups.forEach(group => {
+            const isMulti = group.classList.contains('multi');
+            group.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tag')) {
+                    if (isMulti) {
+                        e.target.classList.toggle('active');
+                    } else {
+                        group.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+                        e.target.classList.add('active');
+                    }
+                }
+            });
+        });
+    }
+
+    function getGroupContent(groupId) {
+        const tags = document.querySelectorAll(`#${groupId} .tag.active`);
+        let zhArr = [];
+        let enArr = [];
+        tags.forEach(t => {
+            const [zh, en] = t.getAttribute('data-val').split(', ');
+            zhArr.push(zh.trim());
+            enArr.push(en ? en.trim() : "");
+        });
+
+        const customInput = document.getElementById(`custom_${groupId}`) ? document.getElementById(`custom_${groupId}`).value.trim() : "";
+        if(customInput) {
+            zhArr.push(customInput);
+            enArr.push(customInput);
+        }
+
+        return { zh: zhArr, en: enArr };
+    }
+
+    function randomEverything() {
+        const groups = ['templateGroup', 'filterGroup', 'doodleGroup', 'styleGroup', 'outfitGroup', 'poseGroup', 'mainScene', 'layerScene', 'viewGroup', 'lensGroup', 'artGroup', 'qualityGroup', 'ratioGroup'];
+        
+        groups.forEach(id => {
+            const group = document.getElementById(id);
+            const tags = group.querySelectorAll('.tag');
+            tags.forEach(t => t.classList.remove('active'));
+            
+            if(document.getElementById(`custom_${id}`)) {
+                document.getElementById(`custom_${id}`).value = "";
+            }
+
+            if(group.classList.contains('multi')) {
+                const count = Math.floor(Math.random() * 2) + 1;
+                for(let i=0; i<count; i++) {
+                    const randTag = tags[Math.floor(Math.random() * tags.length)];
+                    if(randTag) randTag.classList.add('active');
+                }
+            } else {
+                const randTag = tags[Math.floor(Math.random() * tags.length)];
+                if(randTag) randTag.classList.add('active');
+            }
+        });
+        generatePrompt();
+    }
+
+    function generatePrompt() {
+        const charInput = document.getElementById('charInput').value.trim();
+
+        const template = getGroupContent('templateGroup');
+        const filt = getGroupContent('filterGroup');
+        const doodle = getGroupContent('doodleGroup');
+        const style = getGroupContent('styleGroup');
+        const outfit = getGroupContent('outfitGroup');
+        const pose = getGroupContent('poseGroup');
+        const mainSc = getGroupContent('mainScene');
+        const layerSc = getGroupContent('layerScene');
+        const view = getGroupContent('viewGroup');
+        const lens = getGroupContent('lensGroup');
+        const art = getGroupContent('artGroup');
+        const quality = getGroupContent('qualityGroup');
+        const ratio = getGroupContent('ratioGroup');
+
+        // --- 中文融合 ---
+        let zhParts = [];
+        if(template.zh.length) zhParts.push(template.zh.join(', '));
+        if(charInput) zhParts.push(charInput);
+        
+        let outfitStyleComboZh = [...style.zh, ...outfit.zh, ...pose.zh];
+        if(outfitStyleComboZh.length) zhParts.push(outfitStyleComboZh.join(', '));
+        
+        if(mainSc.zh.length) zhParts.push(mainSc.zh.join(', '));
+        if(layerSc.zh.length) zhParts.push(layerSc.zh.join(', '));
+        if(view.zh.length || lens.zh.length) zhParts.push([...view.zh, ...lens.zh].join(', '));
+        if(filt.zh.length) zhParts.push(filt.zh.join(', '));
+        if(doodle.zh.length) zhParts.push(doodle.zh.join(', '));
+        if(art.zh.length) zhParts.push(art.zh.join(', '));
+        if(quality.zh.length) zhParts.push(quality.zh.join(', '));
+        
+        let finalZh = zhParts.join(', ') + (ratio.zh.length ? " " + ratio.zh[0] : "");
+
+        // --- 英文融合 ---
+        let enParts = [];
+        if(template.en.length) enParts.push(template.en.join(', '));
+        if(charInput) enParts.push(charInput);
+        
+        let outfitStyleComboEn = [...style.en, ...outfit.en, ...pose.en];
+        if(outfitStyleComboEn.length) enParts.push(outfitStyleComboEn.join(', '));
+        
+        if(mainSc.en.length) enParts.push(mainSc.en.join(', '));
+        if(layerSc.en.length) enParts.push(layerSc.en.join(', '));
+        if(view.en.length || lens.en.length) enParts.push([...view.en, ...lens.en].join(', '));
+        if(filt.en.length) enParts.push(filt.en.join(', '));
+        if(doodle.en.length) enParts.push(doodle.en.join(', '));
+        if(art.en.length) enParts.push(art.en.join(', '));
+        if(quality.en.length) enParts.push(quality.en.join(', '));
+        
+        let finalEn = enParts.join(', ') + (ratio.en.length ? " " + ratio.en[0] : "");
+
+        window.generatedZh = finalZh;
+        window.generatedEn = finalEn;
+
+        updateResultDisplay();
+    }
+
+    function switchLang(lang) {
+        currentLang = lang;
+        document.getElementById('btnZh').classList.toggle('active', lang === 'zh');
+        document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+        updateResultDisplay();
+    }
+
+    function updateResultDisplay() {
+        const box = document.getElementById('resultBox');
+        if(currentLang === 'zh') {
+            box.innerText = window.generatedZh || "尚未生成內容";
+        } else {
+            box.innerText = window.generatedEn || "尚未生成內容";
+        }
+    }
+
+    function copyPrompt() {
+        const text = document.getElementById('resultBox').innerText;
+        if(text.includes("尚未生成內容") || text.includes("點擊")) {
+            alert("請先生成提示詞再複製唷！");
+            return;
+        }
+        navigator.clipboard.writeText(text).then(() => {
+            alert("文青提示詞已成功複製到剪貼簿！");
+        });
+    }
+</script>
+</body>
+</html>
